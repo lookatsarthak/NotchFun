@@ -7,6 +7,28 @@
     <language>en</language>
 
     <item>
+      <title>2.0.3</title>
+      <pubDate>Tue, 01 Dec 2026 16:24:03 +0530</pubDate>
+      <sparkle:version>33</sparkle:version>
+      <sparkle:shortVersionString>2.0.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif;margin:0 2px}h3{font-size:13px;margin:10px 0 4px}ul{margin:0;padding-left:18px}li{margin:3px 0}</style><h3>Improved</h3>
+<ul>
+<li><strong>Music controls match the app that's playing.</strong> Buttons the app doesn't offer are greyed out instead of doing nothing: a web player usually can't skip, for example. Swiping to skip and dragging the progress bar follow the same rule.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><strong>A selected item on the shelf is no longer cut off.</strong> The first item lost the left edge of its highlight.</li>
+</ul>]]></description>
+      <sparkle:fullReleaseNotesLink>https://github.com/lookatsarthak/NotchFun/releases</sparkle:fullReleaseNotesLink>
+      <enclosure
+        url="https://github.com/lookatsarthak/NotchFun/releases/download/v2.0.3/NotchFun-2.0.3.dmg"
+        sparkle:edSignature="hzK5d90ZmHDj6k9Vbdtiwzk9J5d3t6H4c5vHO3SHCSzB27sJ5y5m2/xv8EUJ+Nl9KLocyMCaAc6S/2D+bvWXDQ=="
+        length="7605248"
+        type="application/octet-stream" />
+    </item>
+
+    <item>
       <title>2.0.2</title>
       <pubDate>Fri, 27 Nov 2026 16:04:32 +0530</pubDate>
       <sparkle:version>32</sparkle:version>
