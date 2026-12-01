@@ -170,6 +170,13 @@ enum SoakHooks {
             items.append(ShelfItem(kind: .text(string: "Remember to stretch")))
             ShelfStateViewModel.shared.add(items)
         }
+        // Selects the tile shown first in the row, for checking how a selected tile is drawn.
+        on("shelfselect") { _ in
+            let items = ShelfStateViewModel.shared.items
+            if let first = Defaults[.shelfNewestFirst] ? items.last : items.first {
+                ShelfSelectionModel.shared.selectSingle(first)
+            }
+        }
         // What the accessory battery manager holds, and what the power sources say, for
         // checking the AirPods path inside the sandbox. Names are not logged.
         on("accessory") { _ in

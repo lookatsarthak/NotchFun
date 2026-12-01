@@ -64,7 +64,11 @@ DMG="$ROOT/dist/NotchFun-$VERSION.dmg"
 # Verify the packaged app actually launches. A DMG whose signature verifies can still
 # be dead on arrival — that has happened here before, so this check is not optional.
 echo "==> Verifying the packaged app launches"
-MNT=$(hdiutil attach "$DMG" -nobrowse -readonly | grep -o '/Volumes/.*$' | tail -1)
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+# diskutil, not hdiutil, which macOS 27 deprecates. Mounted read-only at a folder of our
+# own, out of Finder's sight, so there is no output to parse for the mount point.
+MNT=$(cd "$(mktemp -d)" && pwd -P)
+diskutil image attach --readOnly --nobrowse --mountPoint "$MNT" "$DMG" >/dev/null
 # mktemp -d, not /tmp: on macOS /tmp is a symlink to /private/tmp, and the kernel
 # reports the process under the resolved path. A pattern built from "/tmp/..." therefore
 # never matched, so the pkill below silently did nothing and every release left an
@@ -80,7 +84,8 @@ MNT=$(hdiutil attach "$DMG" -nobrowse -readonly | grep -o '/Volumes/.*$' | tail 
 TEST_DIR=$(cd "$(mktemp -d)" && pwd -P)
 TEST_APP="$TEST_DIR/NotchFun.app"
 cp -R "$MNT/NotchFun.app" "$TEST_APP"
-hdiutil detach "$MNT" >/dev/null 2>&1 || true
+diskutil eject "$MNT" >/dev/null 2>&1 || true
+rmdir "$MNT" 2>/dev/null || true
 
 # Which running NotchFun processes belong to the test copy.
 #
@@ -108,6 +113,9 @@ cleanup_test_app() {
   # SIGTERM is not guaranteed to stop an AppKit app; make sure.
   pids=$(test_instances)
   [ -n "$pids" ] && kill -9 $pids 2>/dev/null || true
+  # `open -a` registered the copy with Launch Services. Left registered after it's
+  # deleted, it lingers as a stale entry that notchfun:// links could be offered to.
+  "$LSREGISTER" -u "$TEST_APP" >/dev/null 2>&1 || true
   rm -rf "$TEST_DIR"
 }
 trap cleanup_test_app EXIT

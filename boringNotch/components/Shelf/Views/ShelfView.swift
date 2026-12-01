@@ -137,11 +137,16 @@ struct ShelfView: View {
                                 .environmentObject(quickLookService)
                         }
                     }
+                    // Lines the first tile up with the panel's padding; scrolled, tiles
+                    // can still travel into this margin.
+                    .padding(.horizontal, spacing)
                 }
-                .padding(-spacing)
                 .scrollIndicators(.never)
                 // The last item fades out at the edge instead of being cut, which says
-                // "there's more" when the row scrolls.
+                // "there's more" when the row scrolls. On the scroll view itself, before
+                // the negative padding below: after it, the mask was the smaller padded
+                // box and cut `spacing` points off every side, which sliced the left
+                // edge off a selected first tile.
                 .mask {
                     HStack(spacing: 0) {
                         Rectangle()
@@ -149,6 +154,7 @@ struct ShelfView: View {
                             .frame(width: 28)
                     }
                 }
+                .padding(-spacing)
                 .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], isTargeted: nil) { providers in
                     handleDrop(providers: providers)
                 }

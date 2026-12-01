@@ -64,6 +64,8 @@ class MusicManager {
     var syncedLyrics: [LyricLine] = []
     var canFavoriteTrack: Bool = false
     var isFavoriteTrack: Bool = false
+    /// What the playing app accepts, when it says; nil shows every control.
+    var playbackCommands: PlaybackCommands? = nil
 
     private var artworkData: Data? = nil
 
@@ -273,6 +275,7 @@ class MusicManager {
         activeController = controller
         
         self.canFavoriteTrack = controller.supportsFavorite
+        self.playbackCommands = nil
 
         // Get current state from active controller
         forceUpdate()
@@ -281,6 +284,10 @@ class MusicManager {
     // MARK: - Update Methods
     @MainActor
     private func updateFromPlaybackState(_ state: PlaybackState) {
+        if state.commands != playbackCommands {
+            playbackCommands = state.commands
+        }
+
         // Check for playback state changes (playing/paused)
         if state.isPlaying != self.isPlaying {
             NSLog("Playback state changed: \(state.isPlaying ? "Playing" : "Paused")")
@@ -706,6 +713,8 @@ class MusicManager {
     /// A two-finger swipe on the music: left for the next track, right for the previous,
     /// with a tick on the trackpad.
     func skip(_ swipe: HorizontalSwipeDetector.Swipe) {
+        // No skip and no tick when the app can't skip: the tick would say it worked.
+        guard availability(swipe == .next ? .next : .previous).isAvailable else { return }
         switch swipe {
         case .next: nextTrack()
         case .previous: previousTrack()
@@ -713,6 +722,12 @@ class MusicManager {
         if Defaults[.enableHaptics] {
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         }
+    }
+
+    /// Whether a control would do anything in the playing app. Unknown counts as
+    /// available, so sources that don't report anything keep every control.
+    func availability(_ action: PlaybackCommands.Action) -> PlaybackCommands.Availability {
+        playbackCommands?.availability(action) ?? .available
     }
 
     func nextTrack() {

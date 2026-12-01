@@ -192,6 +192,12 @@ if slack > 65536:
     sys.exit(f"error: {slack:,} bytes of slack in the disk image (limit 65,536)")
 PYEOF
 
+# Xcode registers every app it builds with Launch Services, so this build copy could be
+# offered notchfun:// links meant for the installed app. Only the DMG is needed now.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+"$LSREGISTER" -u "$APP_PATH/Contents/Frameworks/Sparkle.framework/Versions/B/Updater.app" >/dev/null 2>&1 || true
+"$LSREGISTER" -u "$APP_PATH" >/dev/null 2>&1 || true
+
 echo
 echo "Built: $DMG"
 echo "Size:  $(du -h "$DMG" | cut -f1)"

@@ -233,6 +233,8 @@ struct MusicControlsView: View {
             ) { newValue in
                 MusicManager.shared.seek(to: newValue)
             }
+            // An app that doesn't take seeking would snap the bar straight back.
+            .allowsHitTesting(musicManager.availability(.seek).isAvailable)
             .padding(.top, 5)
             .frame(height: 36)
         }
@@ -272,10 +274,12 @@ struct MusicControlsView: View {
             HoverButton(icon: "shuffle", iconColor: musicManager.isShuffled ? .red : .primary, scale: .medium) {
                 MusicManager.shared.toggleShuffle()
             }
+            .playbackAvailability(musicManager.availability(.shuffle))
         case .previous:
             HoverButton(icon: "backward.fill", scale: .medium) {
                 MusicManager.shared.previousTrack()
             }
+            .playbackAvailability(musicManager.availability(.previous))
         case .playPause:
             HoverButton(icon: musicManager.isPlaying ? "pause.fill" : "play.fill", scale: .large) {
                 MusicManager.shared.togglePlay()
@@ -284,10 +288,12 @@ struct MusicControlsView: View {
             HoverButton(icon: "forward.fill", scale: .medium) {
                 MusicManager.shared.nextTrack()
             }
+            .playbackAvailability(musicManager.availability(.next))
         case .repeatMode:
             HoverButton(icon: repeatIcon, iconColor: repeatIconColor, scale: .medium) {
                 MusicManager.shared.toggleRepeat()
             }
+            .playbackAvailability(musicManager.availability(.repeatMode))
         case .volume:
             VolumeControlView()
         case .favorite:
@@ -296,10 +302,12 @@ struct MusicControlsView: View {
             HoverButton(icon: "gobackward.15", scale: .medium) {
                 MusicManager.shared.skip(seconds: -15)
             }
+            .playbackAvailability(musicManager.availability(.seek))
         case .goForward:
             HoverButton(icon: "goforward.15", scale: .medium) {
                 MusicManager.shared.skip(seconds: 15)
             }
+            .playbackAvailability(musicManager.availability(.seek))
         case .output:
             AudioOutputButton()
         case .none:
@@ -325,6 +333,20 @@ struct MusicControlsView: View {
         case .all, .one:
             return .red
         }
+    }
+}
+
+private extension View {
+    /// Greyed out and inert when the playing app won't do it, the same treatment as
+    /// Favorite. Greyed rather than hidden, so a custom layout never shifts under the
+    /// pointer as apps change.
+    func playbackAvailability(_ availability: PlaybackCommands.Availability) -> some View {
+        self
+            .disabled(!availability.isAvailable)
+            .opacity(availability.isAvailable ? 1 : 0.35)
+            .help(availability == .unsupported ? "The playing app doesn't offer this"
+                  : availability == .disabled ? "Not available right now" : "")
+            .animation(NotchMotion.control, value: availability)
     }
 }
 

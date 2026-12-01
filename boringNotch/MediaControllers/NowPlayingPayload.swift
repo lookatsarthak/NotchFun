@@ -37,6 +37,7 @@ struct NowPlayingPayload: Decodable {
     let parentApplicationBundleIdentifier: String?
     let bundleIdentifier: String?
     let volume: Double?
+    let supportedCommands: [PlaybackCommands.Command]?
 
     /// Keys sent as an explicit `null`.
     let cleared: Set<Key>
@@ -45,6 +46,7 @@ struct NowPlayingPayload: Decodable {
         case title, artist, album, duration, elapsedTime, shuffleMode, repeatMode
         case artworkData, timestamp, playbackRate, playing
         case parentApplicationBundleIdentifier, bundleIdentifier, volume
+        case supportedCommands
     }
 
     init(from decoder: Decoder) throws {
@@ -64,6 +66,9 @@ struct NowPlayingPayload: Decodable {
             String.self, forKey: .parentApplicationBundleIdentifier)
         bundleIdentifier = try c.decodeIfPresent(String.self, forKey: .bundleIdentifier)
         volume = try c.decodeIfPresent(Double.self, forKey: .volume)
+        // Optional twice over: a list that doesn't decode is the same as no list, so a
+        // change in its format can only cost the greying-out, never Now Playing itself.
+        supportedCommands = (try? c.decodeIfPresent([PlaybackCommands.Command].self, forKey: .supportedCommands)) ?? nil
         cleared = Set(Key.allCases.filter { c.contains($0) && ((try? c.decodeNil(forKey: $0)) ?? false) })
     }
 }
@@ -129,6 +134,13 @@ extension PlaybackState {
             ?? payload.bundleIdentifier
             ?? (diff ? bundleIdentifier : "")
         next.volume = pick(payload.volume, .volume, old: volume, reset: 0.5)
+        next.commands = pick(payload.supportedCommands.map(PlaybackCommands.init), .supportedCommands,
+                             old: commands, reset: nil)
+        // Another app took over without sending its list: the old app's list says
+        // nothing about it.
+        if next.bundleIdentifier != bundleIdentifier, payload.supportedCommands == nil {
+            next.commands = nil
+        }
 
         return next
     }
